@@ -56,7 +56,6 @@ input[type=range]{width:100%;accent-color:#c8a36a;margin:12px 0 4px}
 <label class="check"><input type="checkbox" id="terrain" checked> 地形底图</label>
 <label class="check"><input type="checkbox" id="borders" checked> 现代国界参考</label>
 <label class="check"><input type="checkbox" id="cities" checked> 历史地点标记</label>
-<label class="check"><input type="checkbox" id="schematic" checked> 明朝疆域示意层</label>
 <label class="check"><input type="checkbox" id="rivers"> 河流专题（待接入）</label>
 </div>
 <div class="section">快速定位</div>
@@ -81,7 +80,7 @@ input[type=range]{width:100%;accent-color:#c8a36a;margin:12px 0 4px}
 <div class="controls"><button id="prev">◀</button><button id="play">▶ 播放</button><button id="next">▶</button></div></div>
 <input id="year" type="range" min="1368" max="1644" step="1" value="1368"/>
 <div class="months"><span>1368 洪武</span><span>永乐</span><span>宣德</span><span>正统</span><span>嘉靖</span><span>万历</span><span>崇祯 1644</span></div>
-<div class="legend"><span><i class="dot" style="background:#c69b59"></i>明朝示意范围</span><span><i class="dot" style="background:#799a8a"></i>周边政权示意</span><span>当前为年度滑杆；月份级历法将在 M2 接入</span></div>
+<div class="legend"><span><i class="dot" style="background:#c69b59"></i>政权控制范围（待核验数据）</span><span><i class="dot" style="background:#799a8a"></i>行政区划（待核验数据）</span><span>历史边界仅显示已审核且处于有效年份的数据</span></div>
 </footer>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -91,8 +90,7 @@ const topo=L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZo
 const light=L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png',{maxZoom:19,attribution:'© OpenStreetMap © CARTO'});
 let activeBase=topo;
 const border=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png',{opacity:.75,attribution:'© CARTO'});
-const territory=L.polygon([[48,78],[47,120],[42,132],[35,128],[28,122],[22,115],[21,105],[24,98],[28,92],[34,88],[40,80]],{color:'#8d5e2b',weight:2,fillColor:'#c69b59',fillOpacity:.16,dashArray:'7 5'}).addTo(map);
-territory.bindPopup('<b>明朝疆域示意层</b><br>仅用于界面交互测试，非史料核定边界。正式版将按年月加载多版本历史边界。');
+// M1 手绘疆域示意层已移除，历史边界由 M3 时空图层按年份加载。
 const places=[
 {name:'北京（北平）',lat:39.9042,lng:116.4074,desc:'明代重要政治中心。永乐时期迁都北京；地名与政治地位应按具体年月显示。',year:1421,type:'都城'},
 {name:'南京',lat:32.0603,lng:118.7969,desc:'明初都城，明代留都。',year:1368,type:'都城'},
@@ -117,10 +115,11 @@ document.getElementById('yearLabel').style.color='#e6c58d';
 }
 year.addEventListener('input',update);document.getElementById('prev').onclick=()=>{year.value=Math.max(1368,+year.value-1);update()};document.getElementById('next').onclick=()=>{year.value=Math.min(1644,+year.value+1);update()};
 document.getElementById('play').onclick=()=>{if(timer){clearInterval(timer);timer=null;document.getElementById('play').textContent='▶ 播放'}else{document.getElementById('play').textContent='Ⅱ 暂停';timer=setInterval(()=>{if(+year.value>=1644){clearInterval(timer);timer=null;document.getElementById('play').textContent='▶ 播放';return}year.value=+year.value+1;update()},650)}};
-['terrain','borders','cities','schematic'].forEach(id=>document.getElementById(id).addEventListener('change',e=>{const on=e.target.checked;if(id==='terrain'){if(on)map.addLayer(activeBase);else map.removeLayer(activeBase)}if(id==='borders'){if(on)border.addTo(map);else map.removeLayer(border)}if(id==='schematic'){if(on)territory.addTo(map);else map.removeLayer(territory)}if(id==='cities')markers.forEach(x=>on?x.m.addTo(map):map.removeLayer(x.m));}));
+['terrain','borders','cities'].forEach(id=>document.getElementById(id).addEventListener('change',e=>{const on=e.target.checked;if(id==='terrain'){if(on)map.addLayer(activeBase);else map.removeLayer(activeBase)}if(id==='borders'){if(on)border.addTo(map);else map.removeLayer(border)}if(id==='cities')markers.forEach(x=>on?x.m.addTo(map):map.removeLayer(x.m));}));
 document.getElementById('search').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase(),box=document.getElementById('results');box.innerHTML='';if(!q)return;const found=places.filter(p=>(p.name+p.desc+p.type).toLowerCase().includes(q));found.forEach(p=>{const d=document.createElement('div');d.className='result';d.textContent=p.name+' · '+p.type;d.onclick=()=>{map.flyTo([p.lat,p.lng],8);markers.find(x=>x.p===p).m.openPopup();showDetail(p);year.value=p.year;update();document.querySelector('.sidebar').classList.remove('open')};box.appendChild(d)});if(!found.length)box.innerHTML='<div class="hint">原型数据中没有匹配项。完整历史搜索将在后续版本接入。</div>'});
 update();
 </script>
 <script src="./m2.js"></script>
+<script src="./m3.js"></script>
 </body>
 </html>
