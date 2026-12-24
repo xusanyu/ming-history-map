@@ -1,0 +1,157 @@
+{
+  "schema_version": "1.0.0",
+  "title": "明代省级行政区名录（M3目录层）",
+  "scope": {
+    "start_year": 1368,
+    "end_year": 1644,
+    "geography": "明朝核心统治区省级行政建制",
+    "status": "目录索引，不含行政边界几何"
+  },
+  "units": [
+    {
+      "id": "beizhili",
+      "name": "北直隶",
+      "level": "直隶",
+      "geometry_status": "待核验",
+      "notes": "永乐迁都北京后形成北直隶称谓体系，具体建制沿革待按年份校订。"
+    },
+    {
+      "id": "nanzhili",
+      "name": "南直隶",
+      "level": "直隶",
+      "geometry_status": "待核验",
+      "notes": "以南京为中心的直辖区域，具体范围需按时期核验。"
+    },
+    {
+      "id": "province-1",
+      "name": "山东",
+      "level": "承宣布政使司",
+      "geometry_status": "待核验",
+      "notes": "省级建制目录项；边界及辖属变迁须依据对应年代史料逐项核验。"
+    },
+    {
+      "id": "province-2",
+      "name": "山西",
+      "level": "承宣布政使司",
+      "geometry_status": "待核验",
+      "notes": "省级建制目录项；边界及辖属变迁须依据对应年代史料逐项核验。"
+    },
+    {
+      "id": "province-3",
+      "name": "河南",
+      "level": "承宣布政使司",
+      "geometry_status": "待核验",
+      "notes": "省级建制目录项；边界及辖属变迁须依据对应年代史料逐项核验。"
+    },
+    {
+      "id": "province-4",
+      "name": "陕西",
+      "level": "承宣布政使司",
+      "geometry_status": "待核验",
+      "notes": "省级建制目录项；边界及辖属变迁须依据对应年代史料逐项核验。"
+    },
+    {
+      "id": "province-5",
+      "name": "四川",
+      "level": "承宣布政使司",
+      "geometry_status": "待核验",
+      "notes": "省级建制目录项；边界及辖属变迁须依据对应年代史料逐项核验。"
+    },
+    {
+      "id": "province-6",
+      "name": "湖广",
+      "level": "承宣布政使司",
+      "geometry_status": "待核验",
+      "notes": "省级建制目录项；边界及辖属变迁须依据对应年代史料逐项核验。"
+    },
+    {
+      "id": "province-7",
+      "name": "浙江",
+      "level": "承宣布政使司",
+      "geometry_status": "待核验",
+      "notes": "省级建制目录项；边界及辖属变迁须依据对应年代史料逐项核验。"
+    },
+    {
+      "id": "province-8",
+      "name": "江西",
+      "level": "承宣布政使司",
+      "geometry_status": "待核验",
+      "notes": "省级建制目录项；边界及辖属变迁须依据对应年代史料逐项核验。"
+    },
+    {
+      "id": "province-9",
+      "name": "福建",
+      "level": "承宣布政使司",
+      "geometry_status": "待核验",
+      "notes": "省级建制目录项；边界及辖属变迁须依据对应年代史料逐项核验。"
+    },
+    {
+      "id": "province-10",
+      "name": "广东",
+      "level": "承宣布政使司",
+      "geometry_status": "待核验",
+      "notes": "省级建制目录项；边界及辖属变迁须依据对应年代史料逐项核验。"
+    },
+    {
+      "id": "province-11",
+      "name": "广西",
+      "level": "承宣布政使司",
+      "geometry_status": "待核验",
+      "notes": "省级建制目录项；边界及辖属变迁须依据对应年代史料逐项核验。"
+    },
+    {
+      "id": "province-12",
+      "name": "云南",
+      "level": "承宣布政使司",
+      "geometry_status": "待核验",
+      "notes": "省级建制目录项；边界及辖属变迁须依据对应年代史料逐项核验。"
+    },
+    {
+      "id": "province-13",
+      "name": "贵州",
+      "level": "承宣布政使司",
+      "geometry_status": "待核验",
+      "notes": "省级建制目录项；边界及辖属变迁须依据对应年代史料逐项核验。"
+    }
+  ],
+  "data_policy": {
+    "geometry_rule": "只有具备来源、有效时间、可信度与审核状态的边界才可进入公开地图。",
+    "required_fields": [
+      "valid_from",
+      "valid_to",
+      "layer_type",
+      "source_id",
+      "source_title",
+      "confidence",
+      "date_precision",
+      "review_status"
+    ],
+    "review_status": [
+      "draft",
+      "needs_review",
+      "verified",
+      "rejected"
+    ],
+    "layer_types": [
+      "territory_control",
+      "administrative",
+      "military_control",
+      "disputed"
+    ],
+    "warning": "此名录仅用于图层目录与后续数据关联，不表示各单位边界已数字化或完成史料核定。"
+  },
+  "references": [
+    {
+      "id": "chgis-v6",
+      "title": "China Historical GIS (CHGIS) Version 6",
+      "url": "https://dataverse.harvard.edu/dataverse/chgis_v6",
+      "note": "包含中国历史行政区划时间序列；数据许可为学术研究用途，非商业使用、转售或再分发受限，使用前须核对具体协议。"
+    },
+    {
+      "id": "fudan-chgis",
+      "title": "复旦大学中国历史地理研究所 CHGIS 数据说明",
+      "url": "https://yugong.fudan.edu.cn/CHGIS/sjsm.htm",
+      "note": "说明 CHGIS 的历史地理数据结构、时间序列与使用方式。"
+    }
+  ]
+}
