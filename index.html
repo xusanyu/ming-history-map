@@ -121,5 +121,6 @@ document.getElementById('play').onclick=()=>{if(timer){clearInterval(timer);time
 document.getElementById('search').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase(),box=document.getElementById('results');box.innerHTML='';if(!q)return;const found=places.filter(p=>(p.name+p.desc+p.type).toLowerCase().includes(q));found.forEach(p=>{const d=document.createElement('div');d.className='result';d.textContent=p.name+' · '+p.type;d.onclick=()=>{map.flyTo([p.lat,p.lng],8);markers.find(x=>x.p===p).m.openPopup();showDetail(p);year.value=p.year;update();document.querySelector('.sidebar').classList.remove('open')};box.appendChild(d)});if(!found.length)box.innerHTML='<div class="hint">原型数据中没有匹配项。完整历史搜索将在后续版本接入。</div>'});
 update();
 </script>
+<script src="./m2.js"></script>
 </body>
 </html>
