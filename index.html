@@ -53,8 +53,9 @@ input[type=range]{width:100%;accent-color:#c8a36a;margin:12px 0 4px}
 <aside class="sidebar">
 <div class="section">地图图层</div>
 <div class="group">
-<label class="check"><input type="checkbox" id="terrain" checked> 地形底图</label>
-<label class="check"><input type="checkbox" id="borders" checked> 现代国界参考</label>
+<label class="check"><input type="checkbox" id="ming1582" checked> 明代历史地图（1582 年图层）</label>
+<label class="check"><input type="checkbox" id="terrain"> 现代地形底图（对照）</label>
+<label class="check"><input type="checkbox" id="borders"> 现代地名标签（对照）</label>
 <label class="check"><input type="checkbox" id="cities" checked> 历史地点标记</label>
 <label class="check"><input type="checkbox" id="rivers"> 河流专题（待接入）</label>
 </div>
@@ -86,9 +87,8 @@ input[type=range]{width:100%;accent-color:#c8a36a;margin:12px 0 4px}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const map=L.map('map',{zoomControl:true,preferCanvas:true}).setView([35,110],4);
-const topo=L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap contributors, SRTM | OpenTopoMap'}).addTo(map);
-const light=L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png',{maxZoom:19,attribution:'© OpenStreetMap © CARTO'});
-let activeBase=topo;
+const topo=L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap contributors, SRTM | OpenTopoMap'});
+const ming1582=L.tileLayer('https://gis.sinica.edu.tw/ccts/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ad1582&STYLE=_null&TILEMATRIXSET=GoogleMapsCompatible&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/jpeg',{minZoom:1,maxZoom:18,maxNativeZoom:12,attribution:'明代歷史地圖（ad1582）© 中央研究院《中華文明之時空基礎架構系統》'}).addTo(map);
 const border=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png',{opacity:.75,attribution:'© CARTO'});
 // M1 手绘疆域示意层已移除，历史边界由 M3 时空图层按年份加载。
 const places=[
@@ -115,7 +115,7 @@ document.getElementById('yearLabel').style.color='#e6c58d';
 }
 year.addEventListener('input',update);document.getElementById('prev').onclick=()=>{year.value=Math.max(1368,+year.value-1);update()};document.getElementById('next').onclick=()=>{year.value=Math.min(1644,+year.value+1);update()};
 document.getElementById('play').onclick=()=>{if(timer){clearInterval(timer);timer=null;document.getElementById('play').textContent='▶ 播放'}else{document.getElementById('play').textContent='Ⅱ 暂停';timer=setInterval(()=>{if(+year.value>=1644){clearInterval(timer);timer=null;document.getElementById('play').textContent='▶ 播放';return}year.value=+year.value+1;update()},650)}};
-['terrain','borders','cities'].forEach(id=>document.getElementById(id).addEventListener('change',e=>{const on=e.target.checked;if(id==='terrain'){if(on)map.addLayer(activeBase);else map.removeLayer(activeBase)}if(id==='borders'){if(on)border.addTo(map);else map.removeLayer(border)}if(id==='cities')markers.forEach(x=>on?x.m.addTo(map):map.removeLayer(x.m));}));
+['ming1582','terrain','borders','cities'].forEach(id=>document.getElementById(id).addEventListener('change',e=>{const on=e.target.checked;if(id==='ming1582'){if(on)ming1582.addTo(map);else map.removeLayer(ming1582)}if(id==='terrain'){if(on)topo.addTo(map);else map.removeLayer(topo)}if(id==='borders'){if(on)border.addTo(map);else map.removeLayer(border)}if(id==='cities')markers.forEach(x=>on?x.m.addTo(map):map.removeLayer(x.m));}));
 document.getElementById('search').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase(),box=document.getElementById('results');box.innerHTML='';if(!q)return;const found=places.filter(p=>(p.name+p.desc+p.type).toLowerCase().includes(q));found.forEach(p=>{const d=document.createElement('div');d.className='result';d.textContent=p.name+' · '+p.type;d.onclick=()=>{map.flyTo([p.lat,p.lng],8);markers.find(x=>x.p===p).m.openPopup();showDetail(p);year.value=p.year;update();document.querySelector('.sidebar').classList.remove('open')};box.appendChild(d)});if(!found.length)box.innerHTML='<div class="hint">原型数据中没有匹配项。完整历史搜索将在后续版本接入。</div>'});
 update();
 // 移动端地图容器高度依赖布局，首帧及旋转/尺寸变化后重新计算 Leaflet 尺寸。
