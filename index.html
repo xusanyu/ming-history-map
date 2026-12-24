@@ -88,7 +88,7 @@ input[type=range]{width:100%;accent-color:#c8a36a;margin:12px 0 4px}
 <script>
 const map=L.map('map',{zoomControl:true,preferCanvas:true}).setView([35,110],4);
 const topo=L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap contributors, SRTM | OpenTopoMap'});
-const ming1582=L.tileLayer('https://gis.sinica.edu.tw/ccts/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ad1582&STYLE=_null&TILEMATRIXSET=GoogleMapsCompatible&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/png',{minZoom:0,maxZoom:19,noWrap:true,bounds:[[16.874,69.349],[58.626,145.437]],attribution:'明代歷史地圖（ad1582）© 中央研究院《中華文明之時空基礎架構系統》'}).addTo(map);
+const ming1582=L.tileLayer('https://gis.sinica.edu.tw/ccts/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ad1582&STYLE=_null&TILEMATRIXSET=GoogleMapsCompatible&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/jpeg',{minZoom:0,maxZoom:19,noWrap:true,bounds:[[16.874,69.349],[58.626,145.437]],attribution:'明代歷史地圖（ad1582）© 中央研究院《中華文明之時空基礎架構系統》'}).addTo(map);
 const border=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png',{opacity:.75,attribution:'© CARTO'});
 // M1 手绘疆域示意层已移除，历史边界由 M3 时空图层按年份加载。
 const places=[
