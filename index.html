@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/>
+<meta name="theme-color" content="#172b2b"/>
+<title>中国历代历史时空地图 · M1</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;800&display=swap');
+:root{--ink:#e8dfc9;--muted:#b8b09d;--gold:#c9a66b;--bg:#172524;--panel:#203331;--line:#52635a;--red:#a85c4c;--blue:#5d8490}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"KaiTi","STKaiti","Noto Serif SC",serif}
+button,input{font:inherit}button{cursor:pointer;color:var(--ink);background:#344842;border:1px solid #65766a;border-radius:7px;padding:8px 11px}
+button:hover{background:#496052}.app{height:100dvh;display:grid;grid-template-rows:62px 1fr 116px;overflow:hidden}
+header{display:flex;align-items:center;gap:16px;padding:8px 18px;background:#192927;border-bottom:1px solid var(--line);z-index:500}
+.brand{font-size:19px;font-weight:700;white-space:nowrap}.sub{font-size:11px;color:var(--muted);letter-spacing:1px}
+.emperor{margin-left:auto;display:flex;align-items:center;gap:10px;text-align:right}.emperor strong{font-size:17px;color:#e4c58b}.emperor small{display:block;color:var(--muted);font-size:11px}
+.workspace{position:relative;min-height:0;display:grid;grid-template-columns:220px 1fr 300px}
+.sidebar{background:rgba(28,45,42,.97);padding:14px;overflow:auto;z-index:400;border-right:1px solid var(--line)}
+.right{border-right:0;border-left:1px solid var(--line)}
+.section{font-size:12px;color:var(--gold);letter-spacing:2px;margin:5px 0 12px}
+.group{border-bottom:1px solid #42554d;padding:0 0 13px;margin-bottom:13px}
+.check{display:flex;gap:8px;align-items:center;font-size:14px;margin:9px 0;color:#ddd5c2}
+.check input{accent-color:#c4a36d;width:15px;height:15px}
+.hint{font-size:11px;color:#a9b2a5;line-height:1.65}
+#map{height:100%;width:100%;background:#a8b9b1}
+.map-tools{position:absolute;z-index:450;top:12px;left:12px;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 24px)}
+.map-tools button{background:#203733eF}
+.search{width:100%;background:#172a28;color:var(--ink);border:1px solid #68766a;border-radius:7px;padding:10px;margin-bottom:8px}
+.result{padding:8px;border-bottom:1px solid #42554d;cursor:pointer;font-size:13px}.result:hover{background:#344a42}
+.panel-title{font-size:18px;color:#e6c58d;margin:2px 0 8px}.meta{font-size:12px;color:#b9b19e;line-height:1.7}
+.info-card{background:#2a403a;border:1px solid #59695b;border-radius:9px;padding:12px;margin:10px 0}
+.timeline{background:#1b2c29;border-top:1px solid var(--line);padding:12px 20px;z-index:500}
+.time-top{display:flex;align-items:center;gap:12px}.year{font-size:24px;color:#e6c58d;font-weight:700;min-width:100px}.era{font-size:13px;color:#c5beac}.controls{margin-left:auto;display:flex;gap:6px}
+input[type=range]{width:100%;accent-color:#c8a36a;margin:12px 0 4px}
+.months{display:flex;justify-content:space-between;color:#a9b2a5;font-size:10px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#d4cbb7;margin-top:7px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#203631;color:#eee4ce}.leaflet-popup-content{font-family:inherit;line-height:1.7}
+.mobile-toggle{display:none}
+@media(max-width:900px){.workspace{grid-template-columns:180px 1fr}.right{display:none}.app{grid-template-rows:58px 1fr 126px}.brand{font-size:16px}.emperor{gap:4px}.emperor strong{font-size:14px}.sidebar{padding:10px}}
+@media(max-width:620px){.app{grid-template-rows:54px 1fr 130px}.workspace{display:block}.sidebar{position:absolute;left:0;top:0;bottom:0;width:250px;transform:translateX(-105%);transition:.2s;box-shadow:4px 0 18px #0008}.sidebar.open{transform:translateX(0)}.right{display:none}.mobile-toggle{display:block}header{padding:6px 9px;gap:8px}.brand{font-size:14px}.sub{display:none}.emperor small{font-size:9px}.emperor strong{font-size:12px}.timeline{padding:9px 12px}.year{font-size:20px}.era{font-size:11px}.controls button{padding:6px 8px}.map-tools{top:8px;left:8px}.map-tools button{font-size:11px;padding:6px 8px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<button class="mobile-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰</button>
+<div><div class="brand">中国历代历史时空地图</div><div class="sub">CHINESE HISTORICAL SPATIO-TEMPORAL ATLAS · M1</div></div>
+<div class="emperor"><div><strong id="emperorName">明太祖 · 朱元璋</strong><small id="emperorMeta">1368—1398 在位 · 洪武</small></div></div>
+</header>
+<div class="workspace">
+<aside class="sidebar">
+<div class="section">地图图层</div>
+<div class="group">
+<label class="check"><input type="checkbox" id="terrain" checked> 地形底图</label>
+<label class="check"><input type="checkbox" id="borders" checked> 现代国界参考</label>
+<label class="check"><input type="checkbox" id="cities" checked> 历史地点标记</label>
+<label class="check"><input type="checkbox" id="schematic" checked> 明朝疆域示意层</label>
+<label class="check"><input type="checkbox" id="rivers"> 河流专题（待接入）</label>
+</div>
+<div class="section">快速定位</div>
+<input class="search" id="search" placeholder="搜索地名 / 人物 / 事件"/>
+<div id="results"></div>
+<div class="section" style="margin-top:16px">地图说明</div>
+<div class="hint">本原型使用在线地形瓦片。疆域色块为概念示意，不代表已经完成史料核定的历史边界。正式版将逐条接入历史 GIS 数据、有效年月及史料出处。</div>
+</aside>
+<main style="position:relative;min-width:0;min-height:0">
+<div id="map"></div>
+<div class="map-tools"><button onclick="map.setView([35,110],4)">亚洲全景</button><button onclick="map.setView([32,112],5)">明朝核心区</button><button onclick="map.setView([39.9,116.4],7)">北京</button><button onclick="map.setView([32.05,118.78],7)">南京</button></div>
+</main>
+<aside class="sidebar right">
+<div class="section">历史信息档案</div>
+<div id="detail"><div class="panel-title">探索历史地图</div><div class="meta">点击地图上的地点标记，查看地点简介、历史节点和相关说明。拖动底部时间轴，可切换历史年份。</div>
+<div class="info-card"><strong>原型状态</strong><div class="meta">地图交互已启用<br>历史疆域：示意数据<br>史料数据库：待接入<br>人物关系：待接入</div></div></div>
+<div class="section">比例尺与坐标</div><div class="meta">比例尺由地图引擎动态计算。点击地图可查看经纬度。</div>
+</aside>
+</div>
+<footer class="timeline">
+<div class="time-top"><div class="year" id="yearLabel">1368 年</div><div class="era" id="eraLabel">洪武元年 · 明太祖</div>
+<div class="controls"><button id="prev">◀</button><button id="play">▶ 播放</button><button id="next">▶</button></div></div>
+<input id="year" type="range" min="1368" max="1644" step="1" value="1368"/>
+<div class="months"><span>1368 洪武</span><span>永乐</span><span>宣德</span><span>正统</span><span>嘉靖</span><span>万历</span><span>崇祯 1644</span></div>
+<div class="legend"><span><i class="dot" style="background:#c69b59"></i>明朝示意范围</span><span><i class="dot" style="background:#799a8a"></i>周边政权示意</span><span>当前为年度滑杆；月份级历法将在 M2 接入</span></div>
+</footer>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const map=L.map('map',{zoomControl:true,preferCanvas:true}).setView([35,110],4);
+const topo=L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap contributors, SRTM | OpenTopoMap'}).addTo(map);
+const light=L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png',{maxZoom:19,attribution:'© OpenStreetMap © CARTO'});
+let activeBase=topo;
+const border=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png',{opacity:.75,attribution:'© CARTO'});
+const territory=L.polygon([[48,78],[47,120],[42,132],[35,128],[28,122],[22,115],[21,105],[24,98],[28,92],[34,88],[40,80]],{color:'#8d5e2b',weight:2,fillColor:'#c69b59',fillOpacity:.16,dashArray:'7 5'}).addTo(map);
+territory.bindPopup('<b>明朝疆域示意层</b><br>仅用于界面交互测试，非史料核定边界。正式版将按年月加载多版本历史边界。');
+const places=[
+{name:'北京（北平）',lat:39.9042,lng:116.4074,desc:'明代重要政治中心。永乐时期迁都北京；地名与政治地位应按具体年月显示。',year:1421,type:'都城'},
+{name:'南京',lat:32.0603,lng:118.7969,desc:'明初都城，明代留都。',year:1368,type:'都城'},
+{name:'西安',lat:34.3416,lng:108.9398,desc:'陕西重要城市，明代设西安府。',year:1368,type:'府城'},
+{name:'杭州',lat:30.2741,lng:120.1551,desc:'浙江重要城市，明代设杭州府。',year:1368,type:'府城'},
+{name:'广州',lat:23.1291,lng:113.2644,desc:'华南重要城市与对外贸易节点。',year:1368,type:'府城'},
+{name:'澳门',lat:22.1987,lng:113.5439,desc:'珠江口重要港口区域。葡萄牙人居留发展过程需按史料和具体年份呈现。',year:1557,type:'港口区域'},
+{name:'土木堡',lat:40.25,lng:115.9,desc:'1449 年土木堡之变相关地点。正式版将补充战役阶段、人物和史料出处。',year:1449,type:'历史事件地点'},
+{name:'辽东',lat:40.5,lng:123.5,desc:'明代东北边防与行政军事体系的重要区域。边界及控制关系需按时期核对。',year:1387,type:'边疆区域'}
+];
+const markers=[];
+places.forEach(p=>{const m=L.circleMarker([p.lat,p.lng],{radius:6,color:'#f0d7a1',weight:2,fillColor:'#9d6144',fillOpacity:.95}).addTo(map);
+m.bindPopup(`<b>${p.name}</b><br>${p.type}<br>${p.desc}<br><small>原型资料：待逐条考证</small>`);
+m.on('click',()=>showDetail(p));markers.push({p,m});});
+function showDetail(p){document.getElementById('detail').innerHTML=`<div class="panel-title">${p.name}</div><div class="meta">${p.type} · 参考节点 ${p.year} 年</div><div class="info-card">${p.desc}</div><div class="meta">坐标：${p.lat.toFixed(4)}°N，${p.lng.toFixed(4)}°E<br>资料状态：原型占位，待史料审核<br>可信度：尚未评定</div>`;if(innerWidth<900)document.querySelector('.sidebar.right').style.display='block';}
+map.on('click',e=>{document.getElementById('detail').innerHTML=`<div class="panel-title">地图坐标</div><div class="meta">${e.latlng.lat.toFixed(5)}°，${e.latlng.lng.toFixed(5)}°</div>`;});
+const year=document.getElementById('year');let timer=null;
+const emperors=[
+[1368,1398,'明太祖 · 朱元璋','洪武'],[1398,1402,'明惠帝 · 朱允炆','建文'],[1402,1424,'明成祖 · 朱棣','永乐'],[1424,1425,'明仁宗 · 朱高炽','洪熙'],[1425,1435,'明宣宗 · 朱瞻基','宣德'],[1435,1449,'明英宗 · 朱祁镇','正统'],[1449,1457,'明代宗 · 朱祁钰','景泰'],[1457,1464,'明英宗 · 朱祁镇','天顺'],[1464,1487,'明宪宗 · 朱见深','成化'],[1487,1505,'明孝宗 · 朱祐樘','弘治'],[1505,1521,'明武宗 · 朱厚照','正德'],[1521,1567,'明世宗 · 朱厚熜','嘉靖'],[1567,1572,'明穆宗 · 朱载坖','隆庆'],[1572,1620,'明神宗 · 朱翊钧','万历'],[1620,1627,'明熹宗 · 朱由校','天启'],[1627,1644,'明思宗 · 朱由检','崇祯']];
+function update(){const y=+year.value;document.getElementById('yearLabel').textContent=y+' 年';const e=emperors.find(x=>y>=x[0]&&y<=x[1]);if(e){document.getElementById('emperorName').textContent=e[2];document.getElementById('emperorMeta').textContent=e[0]+'—'+e[1]+' 在位 · '+e[3];document.getElementById('eraLabel').textContent=e[3]+'年间 · '+e[2];}
+document.getElementById('yearLabel').style.color='#e6c58d';
+}
+year.addEventListener('input',update);document.getElementById('prev').onclick=()=>{year.value=Math.max(1368,+year.value-1);update()};document.getElementById('next').onclick=()=>{year.value=Math.min(1644,+year.value+1);update()};
+document.getElementById('play').onclick=()=>{if(timer){clearInterval(timer);timer=null;document.getElementById('play').textContent='▶ 播放'}else{document.getElementById('play').textContent='Ⅱ 暂停';timer=setInterval(()=>{if(+year.value>=1644){clearInterval(timer);timer=null;document.getElementById('play').textContent='▶ 播放';return}year.value=+year.value+1;update()},650)}};
+['terrain','borders','cities','schematic'].forEach(id=>document.getElementById(id).addEventListener('change',e=>{const on=e.target.checked;if(id==='terrain'){if(on)map.addLayer(activeBase);else map.removeLayer(activeBase)}if(id==='borders'){if(on)border.addTo(map);else map.removeLayer(border)}if(id==='schematic'){if(on)territory.addTo(map);else map.removeLayer(territory)}if(id==='cities')markers.forEach(x=>on?x.m.addTo(map):map.removeLayer(x.m));}));
+document.getElementById('search').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase(),box=document.getElementById('results');box.innerHTML='';if(!q)return;const found=places.filter(p=>(p.name+p.desc+p.type).toLowerCase().includes(q));found.forEach(p=>{const d=document.createElement('div');d.className='result';d.textContent=p.name+' · '+p.type;d.onclick=()=>{map.flyTo([p.lat,p.lng],8);markers.find(x=>x.p===p).m.openPopup();showDetail(p);year.value=p.year;update();document.querySelector('.sidebar').classList.remove('open')};box.appendChild(d)});if(!found.length)box.innerHTML='<div class="hint">原型数据中没有匹配项。完整历史搜索将在后续版本接入。</div>'});
+update();
+</script>
+</body>
+</html>
