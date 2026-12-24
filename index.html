@@ -39,7 +39,7 @@ input[type=range]{width:100%;accent-color:#c8a36a;margin:12px 0 4px}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#203631;color:#eee4ce}.leaflet-popup-content{font-family:inherit;line-height:1.7}
 .mobile-toggle{display:none}
 @media(max-width:900px){.workspace{grid-template-columns:180px 1fr}.right{display:none}.app{grid-template-rows:58px 1fr 126px}.brand{font-size:16px}.emperor{gap:4px}.emperor strong{font-size:14px}.sidebar{padding:10px}}
-@media(max-width:620px){.app{grid-template-rows:54px 1fr 130px}.workspace{display:block}.sidebar{position:absolute;left:0;top:0;bottom:0;width:250px;transform:translateX(-105%);transition:.2s;box-shadow:4px 0 18px #0008}.sidebar.open{transform:translateX(0)}.right{display:none}.mobile-toggle{display:block}header{padding:6px 9px;gap:8px}.brand{font-size:14px}.sub{display:none}.emperor small{font-size:9px}.emperor strong{font-size:12px}.timeline{padding:9px 12px}.year{font-size:20px}.era{font-size:11px}.controls button{padding:6px 8px}.map-tools{top:8px;left:8px}.map-tools button{font-size:11px;padding:6px 8px}}
+@media(max-width:620px){.app{grid-template-rows:54px 1fr 130px}.workspace{display:block;height:100%;min-height:0}.workspace>main{height:100%;min-height:0}#map{height:100%;min-height:240px}.sidebar{position:absolute;left:0;top:0;bottom:0;width:250px;transform:translateX(-105%);transition:.2s;box-shadow:4px 0 18px #0008}.sidebar.open{transform:translateX(0)}.right{display:none}.mobile-toggle{display:block}header{padding:6px 9px;gap:8px}.brand{font-size:14px}.sub{display:none}.emperor small{font-size:9px}.emperor strong{font-size:12px}.timeline{padding:9px 12px}.year{font-size:20px}.era{font-size:11px}.controls button{padding:6px 8px}.map-tools{top:8px;left:8px}.map-tools button{font-size:11px;padding:6px 8px}}
 </style>
 </head>
 <body>
@@ -118,6 +118,10 @@ document.getElementById('play').onclick=()=>{if(timer){clearInterval(timer);time
 ['terrain','borders','cities'].forEach(id=>document.getElementById(id).addEventListener('change',e=>{const on=e.target.checked;if(id==='terrain'){if(on)map.addLayer(activeBase);else map.removeLayer(activeBase)}if(id==='borders'){if(on)border.addTo(map);else map.removeLayer(border)}if(id==='cities')markers.forEach(x=>on?x.m.addTo(map):map.removeLayer(x.m));}));
 document.getElementById('search').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase(),box=document.getElementById('results');box.innerHTML='';if(!q)return;const found=places.filter(p=>(p.name+p.desc+p.type).toLowerCase().includes(q));found.forEach(p=>{const d=document.createElement('div');d.className='result';d.textContent=p.name+' · '+p.type;d.onclick=()=>{map.flyTo([p.lat,p.lng],8);markers.find(x=>x.p===p).m.openPopup();showDetail(p);year.value=p.year;update();document.querySelector('.sidebar').classList.remove('open')};box.appendChild(d)});if(!found.length)box.innerHTML='<div class="hint">原型数据中没有匹配项。完整历史搜索将在后续版本接入。</div>'});
 update();
+// 移动端地图容器高度依赖布局，首帧及旋转/尺寸变化后重新计算 Leaflet 尺寸。
+requestAnimationFrame(()=>map.invalidateSize(true));
+window.addEventListener("resize",()=>requestAnimationFrame(()=>map.invalidateSize(true)));
+window.addEventListener("orientationchange",()=>setTimeout(()=>map.invalidateSize(true),250));
 </script>
 <script src="./m2.js"></script>
 <script src="./m3.js"></script>
