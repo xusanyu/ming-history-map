@@ -1,0 +1,35 @@
+{
+  "type": "FeatureCollection",
+  "name": "ming_historical_layers",
+  "metadata": {
+    "schema_version": "1.0.0",
+    "purpose": "M3 明朝历史疆域与行政区划几何数据容器",
+    "warning": "当前为空集合。未完成来源审查的示意边界不在此文件中。空集合意味着没有可公开显示的已核验多边形。",
+    "feature_required_properties": [
+      "id",
+      "name",
+      "layer_type",
+      "valid_from",
+      "valid_to",
+      "date_precision",
+      "source_id",
+      "source_title",
+      "confidence",
+      "review_status",
+      "boundary_note"
+    ],
+    "layer_types": [
+      "territory_control",
+      "administrative",
+      "military_control",
+      "disputed"
+    ],
+    "review_status": [
+      "draft",
+      "needs_review",
+      "verified",
+      "rejected"
+    ]
+  },
+  "features": []
+}
